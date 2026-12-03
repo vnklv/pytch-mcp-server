@@ -213,7 +213,41 @@ async def get_project_results(project_id: str, limit: int = 20) -> str:
         project_id: UUID of the project in Pytch
         limit: Number of contacts to fetch
     """
-    res = await _api_request(method="GET", path=f"/results/{project_id}", params={"limit": limit})
+    res = await _api_request(method="GET", path=f"/projects/{project_id}/results", params={"limit": limit})
+    return json.dumps(res, ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    name="update_contact_pitch",
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True
+    )
+)
+async def update_contact_pitch(
+    result_id: str,
+    subject: Optional[str] = None,
+    pitch: Optional[str] = None
+) -> str:
+    """
+    Save or update the email subject and/or pitch draft for a contact in Pytch without sending it.
+
+    Args:
+        result_id: UUID of the contact result in Pytch
+        subject: Email subject line to save
+        pitch: Email body text to save
+    """
+    payload: Dict[str, Any] = {}
+    if subject is not None:
+        payload["subject"] = subject
+    if pitch is not None:
+        payload["pitch"] = pitch
+    if not payload:
+        return json.dumps({"error": "Provide at least one of 'subject' or 'pitch'."}, ensure_ascii=False)
+
+    res = await _api_request(method="PATCH", path=f"/results/{result_id}", json_data=payload)
     return json.dumps(res, ensure_ascii=False, indent=2)
 
 

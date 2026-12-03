@@ -94,6 +94,7 @@ npx -y @smithery/cli install pytch-mcp --client claude
 | `search_journalists` | Find verified journalists by beat, topic or publication | `topic` (required), `outlet` (optional), `limit` (optional) |
 | `list_pr_projects` | List user's active PR campaigns in Pytch | None |
 | `get_project_results` | Get contacts and outreach stats for a project | `project_id` (required), `limit` (optional) |
+| `update_contact_pitch` | Save or update subject and pitch draft for a contact without sending | `result_id` (required), `subject` (optional), `pitch` (optional) |
 
 ---
 

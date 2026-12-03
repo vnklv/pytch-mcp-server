@@ -8,13 +8,14 @@ from pytch_mcp.server import (
     search_journalists,
     list_pr_projects,
     get_project_results,
+    update_contact_pitch,
     _api_request,
 )
 
 
 @pytest.mark.asyncio
 async def test_tool_registration_and_count():
-    """Verify that all 5 declared tools are registered with the MCP server."""
+    """Verify that all 6 declared tools are registered with the MCP server."""
     tools = await mcp.list_tools()
     tool_names = {t.name for t in tools}
     expected_tools = {
@@ -23,9 +24,10 @@ async def test_tool_registration_and_count():
         "search_journalists",
         "list_pr_projects",
         "get_project_results",
+        "update_contact_pitch",
     }
     assert tool_names == expected_tools
-    assert len(tools) == 5
+    assert len(tools) == 6
 
 
 @pytest.mark.asyncio
@@ -34,7 +36,10 @@ async def test_tool_annotations_and_safety_hints():
     tools = await mcp.list_tools()
     for tool in tools:
         assert tool.annotations is not None, f"Tool {tool.name} missing annotations"
-        assert tool.annotations.read_only_hint is True, f"Tool {tool.name} must be readOnly"
+        if tool.name == "update_contact_pitch":
+            assert tool.annotations.read_only_hint is False
+        else:
+            assert tool.annotations.read_only_hint is True, f"Tool {tool.name} must be readOnly"
         assert tool.annotations.destructive_hint is False, f"Tool {tool.name} must not be destructive"
         assert tool.annotations.idempotent_hint is True, f"Tool {tool.name} must be idempotent"
         assert tool.annotations.open_world_hint is True, f"Tool {tool.name} must be openWorld"
@@ -145,6 +150,26 @@ async def test_get_project_results_handler():
         assert res["contacts_reached"] == 15
         mock_req.assert_awaited_once_with(
             method="GET",
-            path="/results/proj-1",
+            path="/projects/proj-1/results",
             params={"limit": 10},
         )
+
+
+@pytest.mark.asyncio
+async def test_update_contact_pitch_handler():
+    """Test pitch draft update handler."""
+    mock_response = {"id": "res-1", "subject": "Swiss story", "pitch": "Hello"}
+    with patch("pytch_mcp.server._api_request", new_callable=AsyncMock) as mock_req:
+        mock_req.return_value = mock_response
+        raw_res = await update_contact_pitch(result_id="res-1", subject="Swiss story", pitch="Hello")
+        res = json.loads(raw_res)
+
+        assert res["subject"] == "Swiss story"
+        mock_req.assert_awaited_once_with(
+            method="PATCH",
+            path="/results/res-1",
+            json_data={"subject": "Swiss story", "pitch": "Hello"},
+        )
+
+    err_res = json.loads(await update_contact_pitch(result_id="res-1"))
+    assert "error" in err_res
