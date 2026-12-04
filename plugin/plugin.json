@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "pytch",
+  "displayName": "Pytch",
+  "version": "1.0.0",
+  "description": "Connect to Pytch to inspect PR campaigns, journalist contacts, and email threads, and save personalized pitch drafts for human review.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "List my active Pytch PR projects and summarize their outreach statistics",
+    "Load the project brief and draft personalized pitches for new contacts in my top campaign",
+    "Review recent journalist email threads and suggest follow-up drafts"
+  ],
+  "author": {
+    "name": "Pytch",
+    "url": "https://pytch.cc"
+  },
+  "homepage": "https://pytch.cc",
+  "repository": "https://github.com/vnklv/pytch-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "pr",
+    "public-relations",
+    "media-outreach",
+    "journalists",
+    "pitching",
+    "communications"
+  ]
+}

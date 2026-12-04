@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "pytch": {
+      "url": "https://pytch.cc/api/mcp"
+    }
+  }
+}
