@@ -12,7 +12,7 @@
         },
         "PYTCH_API_URL": {
           "type": "string",
-          "default": "https://api.pytch.cc",
+          "default": "https://pytch.cc/api",
           "description": "Base URL of Pytch backend API"
         }
       }

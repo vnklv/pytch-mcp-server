@@ -38,7 +38,7 @@ Add to your `claude_desktop_config.json`:
       "args": ["pytch-mcp"],
       "env": {
         "PYTCH_API_KEY": "pytch_live_your_secret_key_here",
-        "PYTCH_API_URL": "https://api.pytch.cc"
+        "PYTCH_API_URL": "https://pytch.cc/api"
       }
     }
   }
@@ -82,6 +82,12 @@ claude mcp add pytch -- uvx pytch-mcp
 ```bash
 npx -y @smithery/cli install pytch-mcp --client claude
 ```
+
+### 5. ChatGPT Custom GPT Actions (OpenAPI 3.1)
+
+You can connect ChatGPT directly via Custom GPT Actions using our read + draft-only OpenAPI specification:
+* **Setup Guide:** [docs/CHATGPT_CUSTOM_GPT.md](docs/CHATGPT_CUSTOM_GPT.md)
+* **OpenAPI Spec URL (Import into ChatGPT):** `https://raw.githubusercontent.com/vnklv/pytch-mcp-server/main/docs/chatgpt-actions-openapi.yaml`
 
 ---
 

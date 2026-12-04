@@ -6,7 +6,7 @@ to interact directly with Pytch's PR and Outreach platform.
 
 Environment Variables:
     PYTCH_API_KEY: Your Pytch API Key (obtained from your Pytch account settings: pytch_live_...)
-    PYTCH_API_URL: Pytch API base URL (default: https://api.pytch.cc)
+    PYTCH_API_URL: Pytch API base URL (default: https://pytch.cc/api)
 """
 
 import os
@@ -21,7 +21,7 @@ from mcp.types import ToolAnnotations
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("pytch-mcp")
 
-DEFAULT_API_URL = "https://api.pytch.cc"
+DEFAULT_API_URL = "https://pytch.cc/api"
 
 # Standard Tool Annotations for read-only analytical/informational queries
 DEFAULT_TOOL_ANNOTATIONS = ToolAnnotations(

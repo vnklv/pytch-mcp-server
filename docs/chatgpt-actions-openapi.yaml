@@ -1,0 +1,548 @@
+openapi: 3.1.0
+info:
+  title: Pytch PR Assistant API (ChatGPT Custom GPT Actions)
+  version: 1.1.0
+  description: >
+    Read and draft-only OpenAPI specification for integrating ChatGPT Custom GPT Actions
+    with Pytch (https://pytch.cc). Allows reading PR brand projects, contacts, campaign
+    statistics, email threads, and dedicated project mailboxes, as well as adding contacts
+    and saving pitch/subject drafts for human review and manual sending inside Pytch.
+    Outbound email sending endpoints are intentionally omitted so no email can be sent
+    without explicit approval in the Pytch UI.
+  contact:
+    name: Pytch Support
+    url: https://pytch.cc/support
+    email: pytch.cc@gmail.com
+servers:
+  - url: https://pytch.cc/api
+    description: Production Pytch API
+security:
+  - BearerAuth: []
+paths:
+  /projects/:
+    get:
+      operationId: listProjects
+      summary: List all PR projects and campaigns
+      description: >
+        Returns all projects owned by the authenticated user, including campaign settings,
+        target region, orthography preferences, and assigned email_account_id.
+      responses:
+        "200":
+          description: List of user projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /projects/{project_id}:
+    get:
+      operationId: getProject
+      summary: Get details of a single PR project
+      description: >
+        Retrieves full metadata, confirmed positioning card, regional focus,
+        and assigned sending mailbox ID for a specific project.
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          description: UUID of the PR project
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Project details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /projects/{project_id}/results:
+    get:
+      operationId: listProjectContacts
+      summary: List media contacts and pitches for a project
+      description: >
+        Returns paginated journalist/media contacts in the project outreach list along with
+        their current pitch draft, subject, status, tier, fit score, and article context.
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          description: UUID of the PR project
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          description: Page number (1-indexed)
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of contacts to return per page (e.g. 50 or 200)
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 500
+        - name: tier
+          in: query
+          required: false
+          description: Comma-separated tier filter (e.g. "1,2" or "1")
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: Filter by outreach status (e.g. "new", "queued", "sent", "opened", "replied", "converted", "bounced")
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated list of contacts and pitches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedResults"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+    post:
+      operationId: addProjectContact
+      summary: Add a media contact (with optional pitch draft) to a project
+      description: >
+        Creates a new media contact inside the specified project without sending any email.
+        Set auto_generate_pitch to false when supplying your own tailored subject and pitch draft.
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          description: UUID of the PR project
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResultCreate"
+      responses:
+        "200":
+          description: Created contact record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactResult"
+        "400":
+          description: Invalid email address or duplicate contact in project
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /results/{result_id}:
+    patch:
+      operationId: updateContactDraft
+      summary: Save or update pitch subject, body, follow-up, notes, or tags
+      description: >
+        Updates a specific contact's draft email (subject, pitch, followup_pitch), internal notes,
+        or tags in Pytch. Never sends an email; changes wait for manual review and sending in Pytch.
+      parameters:
+        - name: result_id
+          in: path
+          required: true
+          description: UUID of the contact result
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResultUpdate"
+      responses:
+        "200":
+          description: Updated contact record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactResult"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /projects/{project_id}/statistics:
+    get:
+      operationId: getProjectStatistics
+      summary: Get campaign performance metrics and reply statistics
+      description: >
+        Returns aggregate outreach statistics for a project (total found, sent, opened, replied,
+        converted, not interested), event timeline, and per-contact status breakdown.
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          description: UUID of the PR project
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Project outreach statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectStatistics"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /threads/{thread_id}:
+    get:
+      operationId: getContactThread
+      summary: Get full email conversation thread for a contact or thread ID
+      description: >
+        Retrieves the chronological outbound and inbound messages in an email thread.
+        Accepts either the EmailThread UUID or the contact's result_id UUID.
+      parameters:
+        - name: thread_id
+          in: path
+          required: true
+          description: UUID of the EmailThread or contact Result
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Email conversation thread and messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailThread"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /users/me/email-accounts:
+    get:
+      operationId: listEmailAccounts
+      summary: List connected per-project sender mailboxes
+      description: >
+        Returns the user's configured per-brand/per-project SMTP/IMAP mailboxes
+        along with the list of project_ids assigned to each mailbox.
+      responses:
+        "200":
+          description: Connected per-project email accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmailAccount"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        Pytch API key from Profile -> API & MCP (starts with pytch_live_...).
+
+  responses:
+    UnauthorizedError:
+      description: Missing or invalid Pytch API key
+    NotFoundError:
+      description: Requested resource was not found or belongs to another account
+
+  schemas:
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        input_text:
+          type: string
+        mode:
+          type: string
+          description: Campaign mode (e.g. pr, sales)
+        status:
+          type: string
+        company_name:
+          type: string
+          nullable: true
+        sender_name:
+          type: string
+          nullable: true
+        user_role:
+          type: string
+          nullable: true
+        target_region:
+          type: string
+          nullable: true
+        email_account_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: Dedicated EmailAccount UUID if assigned to this project (null = user default)
+        confirmed_card:
+          type: object
+          additionalProperties: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    ContactResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        project_id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        company_name:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        linkedin:
+          type: string
+          nullable: true
+        twitter:
+          type: string
+          nullable: true
+        tier:
+          type: integer
+          nullable: true
+        fit_score:
+          type: integer
+          nullable: true
+        targeting_reason:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+        pitch:
+          type: string
+          nullable: true
+        followup_pitch:
+          type: string
+          nullable: true
+        status:
+          type: string
+        email_status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        opened_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    PaginatedResults:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactResult"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ResultCreate:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          description: Recipient email address
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        company_name:
+          type: string
+          nullable: true
+          description: Media outlet / publication name
+        title:
+          type: string
+          nullable: true
+          description: Journalist role or beat
+        article_url:
+          type: string
+          nullable: true
+          description: Relevant recent article URL for personalization
+        targeting_reason:
+          type: string
+          nullable: true
+        subject:
+          type: string
+          nullable: true
+          description: Draft email subject line
+        pitch:
+          type: string
+          nullable: true
+          description: Draft email pitch body (plain text)
+        tier:
+          type: integer
+          nullable: true
+          description: Optional editorial tier (1, 2, or 3)
+        fit_score:
+          type: integer
+          nullable: true
+          description: Optional match score (0-100)
+        auto_generate_pitch:
+          type: boolean
+          default: false
+          description: Leave false when saving an externally authored draft
+
+    ResultUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+          nullable: true
+          description: Email subject line draft
+        pitch:
+          type: string
+          nullable: true
+          description: Main pitch email body draft
+        followup_pitch:
+          type: string
+          nullable: true
+          description: Follow-up email body draft
+        notes:
+          type: string
+          nullable: true
+          description: Internal editorial / research notes (not emailed)
+        tags:
+          type: array
+          items:
+            type: string
+          nullable: true
+
+    ProjectStatistics:
+      type: object
+      additionalProperties: true
+      properties:
+        overall:
+          type: object
+          additionalProperties: true
+        companies:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    EmailThread:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+          format: uuid
+        result_id:
+          type: string
+          format: uuid
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              direction:
+                type: string
+              from_address:
+                type: string
+              to_address:
+                type: string
+              subject:
+                type: string
+                nullable: true
+              body:
+                type: string
+              sent_at:
+                type: string
+                format: date-time
+                nullable: true
+
+    EmailAccount:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+          nullable: true
+        email_address:
+          type: string
+        smtp_host:
+          type: string
+        smtp_port:
+          type: integer
+        imap_host:
+          type: string
+          nullable: true
+        imap_port:
+          type: integer
+        needs_reauth:
+          type: boolean
+        project_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
