@@ -1,0 +1,32 @@
+{
+  "name": "pytch",
+  "version": "1.0.0",
+  "description": "Co-write personalized journalist pitches from live Pytch PR briefs, contacts, and reply threads. Save ready-to-approve drafts—never auto-sent.",
+  "author": {
+    "name": "Pytch",
+    "url": "https://pytch.cc"
+  },
+  "homepage": "https://pytch.cc",
+  "repository": "https://github.com/vnklv/pytch-mcp-server",
+  "license": "MIT",
+  "keywords": [
+    "pr",
+    "public-relations",
+    "media-outreach",
+    "journalists",
+    "pitching"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Pytch",
+    "shortDescription": "AI PR outreach & pitch drafts",
+    "longDescription": "Turn your Pytch PR campaigns into tailored journalist pitches in minutes. Pull live campaign briefs, media contacts, and reply threads, track outreach metrics, and save ready-to-approve drafts straight into your Pytch review queue—100% human-in-the-loop, never auto-sent.",
+    "developerName": "Pytch",
+    "category": "Productivity",
+    "websiteURL": "https://pytch.cc",
+    "privacyPolicyURL": "https://pytch.cc/privacy",
+    "termsOfServiceURL": "https://pytch.cc/terms",
+    "logo": "./assets/logo.png"
+  }
+}
