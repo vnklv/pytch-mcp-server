@@ -24,9 +24,17 @@
     "longDescription": "Turn your Pytch PR campaigns into tailored journalist pitches in minutes. Pull live campaign briefs, media contacts, and reply threads, track outreach metrics, and save ready-to-approve drafts straight into your Pytch review queue—100% human-in-the-loop, never auto-sent.",
     "developerName": "Pytch",
     "category": "Productivity",
+    "capabilities": ["Interactive", "Read", "Write"],
     "websiteURL": "https://pytch.cc",
     "privacyPolicyURL": "https://pytch.cc/privacy",
     "termsOfServiceURL": "https://pytch.cc/terms",
+    "defaultPrompt": [
+      "List my active Pytch PR projects and summarize outreach stats",
+      "Load my project brief and draft personalized pitches for new contacts",
+      "Review recent journalist email threads and suggest follow-up drafts"
+    ],
+    "brandColor": "#4F46E5",
+    "composerIcon": "./assets/logo.png",
     "logo": "./assets/logo.png"
   }
 }
