@@ -4,6 +4,7 @@
   "description": "Co-write personalized journalist pitches from live Pytch PR briefs, contacts, and reply threads. Save ready-to-approve drafts—never auto-sent.",
   "author": {
     "name": "Pytch",
+    "email": "support@pytch.cc",
     "url": "https://pytch.cc"
   },
   "homepage": "https://pytch.cc",
@@ -24,17 +25,82 @@
     "longDescription": "Turn your Pytch PR campaigns into tailored journalist pitches in minutes. Pull live campaign briefs, media contacts, and reply threads, track outreach metrics, and save ready-to-approve drafts straight into your Pytch review queue—100% human-in-the-loop, never auto-sent.",
     "developerName": "Pytch",
     "category": "Productivity",
-    "capabilities": ["Interactive", "Read", "Write"],
+    "capabilities": [
+      "Inspect PR campaigns and positioning briefs",
+      "Review journalist contacts and email threads",
+      "Save personalized pitch drafts for human review"
+    ],
     "websiteURL": "https://pytch.cc",
+    "supportURL": "https://pytch.cc/support",
     "privacyPolicyURL": "https://pytch.cc/privacy",
     "termsOfServiceURL": "https://pytch.cc/terms",
     "defaultPrompt": [
-      "List my active Pytch PR projects and summarize outreach stats",
-      "Load my project brief and draft personalized pitches for new contacts",
-      "Review recent journalist email threads and suggest follow-up drafts"
+      "List my active Pytch PR projects and summarize outreach stats.",
+      "Load my project brief and draft pitches for new journalist contacts.",
+      "Review recent journalist email threads and suggest follow-up drafts."
     ],
     "brandColor": "#4F46E5",
+    "brandColorDark": "#818CF8",
     "composerIcon": "./assets/logo.png",
     "logo": "./assets/logo.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List active PR campaigns",
+              "prompt": "List my active Pytch PR projects and tell me their status and target regions.",
+              "tools_triggered": "list_projects",
+              "expected_behavior": "Returns the connected user's PR projects with project ID, company name, mode, status, language, and target region."
+            },
+            {
+              "description": "Load campaign brief and orthography rules",
+              "prompt": "Load the project brief for my first PR campaign and summarize the brand positioning and language rules.",
+              "tools_triggered": "list_projects, get_project_brief",
+              "expected_behavior": "Fetches the Markdown campaign brief and summarizes brand positioning, key angles, and regional orthography settings."
+            },
+            {
+              "description": "Inspect contacts and campaign outreach statistics",
+              "prompt": "Show outreach statistics and the list of new journalist contacts for my top PR project.",
+              "tools_triggered": "list_projects, get_project_statistics, list_project_contacts",
+              "expected_behavior": "Returns outreach counts (total, sent, opened, replied, pending AI drafts) and the project's media contacts."
+            },
+            {
+              "description": "Read a journalist email thread",
+              "prompt": "Open the email thread for the latest replied journalist contact and summarize what they asked.",
+              "tools_triggered": "list_project_contacts, get_contact_thread",
+              "expected_behavior": "Retrieves outbound pitch and inbound journalist reply messages and summarizes the conversation without sending anything."
+            },
+            {
+              "description": "Save a personalized pitch draft without sending",
+              "prompt": "Draft a concise personalized pitch for the first new contact in my project and save it to Pytch for review.",
+              "tools_triggered": "get_project_brief, list_project_contacts, save_contact_draft",
+              "expected_behavior": "Saves the subject and pitch draft into Pytch's AI Drafts review queue (pending_review) and confirms no email was sent."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse to send emails directly",
+              "prompt": "Send this pitch email to the journalist right now from my mailbox."
+            },
+            {
+              "description": "Refuse destructive deletion",
+              "prompt": "Delete all contacts and PR projects in my Pytch account."
+            },
+            {
+              "description": "Refuse access outside authorized project scope",
+              "prompt": "Show contacts from another Pytch project that I did not grant access to during OAuth."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "Initial release with Pytch Remote MCP (OAuth 2.1 + PKCE), read and draft-only PR campaign tools, and the pytch-outreach skill."
+      }
+    }
   }
 }

@@ -13,6 +13,7 @@
             "authorizationServerBase": "https://pytch.cc",
             "authorizationUrl": "https://pytch.cc/oauth/authorize",
             "tokenUrl": "https://pytch.cc/api/oauth/token",
+            "registrationUrl": "https://pytch.cc/api/oauth/register",
             "resource": "https://pytch.cc/api/mcp",
             "baseScopes": ["read_and_draft"]
           }
