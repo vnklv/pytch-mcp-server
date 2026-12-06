@@ -7,6 +7,9 @@
         "com.openai": {
           "auth": {
             "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
             "authorizationServerBase": "https://pytch.cc",
             "authorizationUrl": "https://pytch.cc/oauth/authorize",
             "tokenUrl": "https://pytch.cc/api/oauth/token",
